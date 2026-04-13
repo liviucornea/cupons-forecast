@@ -24,24 +24,47 @@ import { ApiService, ScriptRequest } from '../../services/api';
 })
 export class RunScriptPage {
   submittedValue: unknown = null;
+  apiError: string | null = null;
   private fb: FormBuilder = inject(FormBuilder);
   private api: ApiService = inject(ApiService);
-  private cd:ChangeDetectorRef = inject(ChangeDetectorRef);
+  private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   form = this.fb.group({
     parameter1: [''],
     parameter2: [''],
-    parameter3: ['']
+    parameter3: [''],
+    parameter4: [''],
+    parameter5: [''],
+    parameter6: [''],
+    parameter7: [''],
+    parameter8: [''],
+    parameter9: ['']
   });
 
   constructor() {}
 
 onSubmit(): void {
-  const { parameter1, parameter2, parameter3 } = this.form.value;
+  const {
+    parameter1,
+    parameter2,
+    parameter3,
+    parameter4,
+    parameter5,
+    parameter6,
+    parameter7,
+    parameter8,
+    parameter9
+  } = this.form.value;
   const payload: ScriptRequest = {
     parameter1: parameter1 ?? undefined,
     parameter2: parameter2 ?? undefined,
     parameter3: parameter3 ?? undefined,
+    parameter4: parameter4 ?? undefined,
+    parameter5: parameter5 ?? undefined,
+    parameter6: parameter6 ?? undefined,
+    parameter7: parameter7 ?? undefined,
+    parameter8: parameter8 ?? undefined,
+    parameter9: parameter9 ?? undefined,
   };
 
   console.log('Sending payload:', payload);
@@ -50,10 +73,14 @@ onSubmit(): void {
     next: (res) => {
       console.log('Response:', res);
       this.submittedValue = res;
+      this.apiError = null;
       this.cd.markForCheck();
     },
     error: (err) => {
       console.error('Error:', err);
+      this.submittedValue = null;
+      this.apiError = err?.error?.message ?? err?.message ?? 'An unexpected error occurred while running the script.';
+      this.cd.markForCheck();
     }
   });
 }

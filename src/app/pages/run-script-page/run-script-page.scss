@@ -3,8 +3,33 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      max-width: 500px;
+      max-width: 980px;
       margin-top: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid mat-form-field {
+      width: 100%;
+    }
+
+    .error-banner {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #b00020;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .error-banner strong {
+      font-weight: 600;
     }
 
     .result-box {

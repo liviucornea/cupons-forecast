@@ -4,28 +4,66 @@
         <mat-card-title>Run Script</mat-card-title>
         <mat-card-subtitle>Enter parameter values</mat-card-subtitle>
       </mat-card-header>
-
+      @if(apiError) {
+        <div class="error-banner" role="alert">
+          <strong>Error</strong>
+          <span>{{ apiError }}</span>
+        </div>
+      }
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-layout">
-          <mat-form-field appearance="outline">
-            <mat-label>Parameter 1</mat-label>
-            <input matInput formControlName="parameter1" />
-          </mat-form-field>
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 1</mat-label>
+              <input matInput formControlName="parameter1" />
+            </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Parameter 2</mat-label>
-            <input matInput formControlName="parameter2" />
-          </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 2</mat-label>
+              <input matInput formControlName="parameter2" />
+            </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Parameter 3</mat-label>
-            <input matInput formControlName="parameter3" />
-          </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 3</mat-label>
+              <input matInput formControlName="parameter3" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 4</mat-label>
+              <input matInput formControlName="parameter4" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 5</mat-label>
+              <input matInput formControlName="parameter5" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 6</mat-label>
+              <input matInput formControlName="parameter6" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 7</mat-label>
+              <input matInput formControlName="parameter7" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 8</mat-label>
+              <input matInput formControlName="parameter8" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parameter 9</mat-label>
+              <input matInput formControlName="parameter9" />
+            </mat-form-field>
+          </div>
 
           <button mat-raised-button color="primary" type="submit">
             Run Script
           </button>
         </form>
+
         @if(submittedValue !== null && submittedValue !== undefined) {
             <div class="result-box">
                 <strong>Submitted payload:</strong>
