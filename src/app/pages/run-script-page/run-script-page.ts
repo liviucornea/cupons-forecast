@@ -4,6 +4,8 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ApiService} from '../../services/api';
 import { ScriptRequest } from '../../services/api.models';
@@ -18,6 +20,8 @@ import { ScriptRequest } from '../../services/api.models';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
     MatButtonModule
   ],
   templateUrl: './run-script-page.html',
@@ -64,13 +68,36 @@ export class RunScriptPage {
     return '';
   }
 
+  private toDateString(value: unknown): string | undefined {
+    if (!value) {
+      return undefined;
+    }
+
+    if (value instanceof Date && !isNaN(value.getTime())) {
+      return value.toISOString().split('T')[0];
+    }
+
+    if (typeof value === 'string') {
+      return value;
+    }
+
+    return undefined;
+  }
+
 onSubmit(): void {
   if (this.form.invalid) {
     this.form.markAllAsTouched();
     return;
   }
 
-  const payload: ScriptRequest = this.form.value as ScriptRequest;
+  const rawValue = this.form.value;
+  const payload: ScriptRequest = {
+    ...rawValue,
+    new_coupon_start_date: this.toDateString(rawValue.new_coupon_start_date),
+    new_coupon_end_date: this.toDateString(rawValue.new_coupon_end_date),
+    model_start_date: this.toDateString(rawValue.model_start_date),
+    model_end_date: this.toDateString(rawValue.model_end_date)
+  } as ScriptRequest;
   this.submittedPayload = payload;
 
   console.log('Sending payload:', payload);
