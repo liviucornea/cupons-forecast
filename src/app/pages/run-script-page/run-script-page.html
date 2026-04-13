@@ -14,48 +14,83 @@
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-layout">
           <div class="form-grid">
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 1</mat-label>
-              <input matInput formControlName="parameter1" />
+              <mat-label>New coupon code</mat-label>
+              <input matInput formControlName="new_coupon_code" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 2</mat-label>
-              <input matInput formControlName="parameter2" />
+              <mat-label>New coupon description placeholder</mat-label>
+              <input matInput formControlName="new_coupon_descr_placeholder" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 3</mat-label>
-              <input matInput formControlName="parameter3" />
+              <mat-label>New coupon start date</mat-label>
+              <input matInput formControlName="new_coupon_start_date" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 4</mat-label>
-              <input matInput formControlName="parameter4" />
+              <mat-label>New coupon end date</mat-label>
+              <input matInput formControlName="new_coupon_end_date" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 5</mat-label>
-              <input matInput formControlName="parameter5" />
+              <mat-label>New coupon threshold</mat-label>
+              <input matInput formControlName="new_coupon_threshold" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 6</mat-label>
-              <input matInput formControlName="parameter6" />
+              <mat-label>New coupon discount</mat-label>
+              <input matInput formControlName="new_coupon_discount" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 7</mat-label>
-              <input matInput formControlName="parameter7" />
+              <mat-label>New coupon pref only</mat-label>
+              <input matInput formControlName="new_coupon_pref_only" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 8</mat-label>
-              <input matInput formControlName="parameter8" />
+              <mat-label>New coupon trend factor</mat-label>
+              <input matInput formControlName="new_coupon_trend_factor" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Parameter 9</mat-label>
-              <input matInput formControlName="parameter9" />
+              <mat-label>New coupon trend notes</mat-label>
+              <input matInput formControlName="new_coupon_trend_notes" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model coupon code</mat-label>
+              <input matInput formControlName="model_coupon_code" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model start date</mat-label>
+              <input matInput formControlName="model_start_date" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model end date</mat-label>
+              <input matInput formControlName="model_end_date" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model threshold</mat-label>
+              <input matInput formControlName="model_threshold" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model cap</mat-label>
+              <input matInput formControlName="model_cap" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model coupon pref only</mat-label>
+              <input matInput formControlName="model_coupon_pref_only" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Model coupon email only</mat-label>
+              <input matInput formControlName="model_coupon_email_only" />
             </mat-form-field>
           </div>
 
@@ -64,9 +99,16 @@
           </button>
         </form>
 
-        @if(submittedValue !== null && submittedValue !== undefined) {
+        @if(submittedPayload) {
             <div class="result-box">
                 <strong>Submitted payload:</strong>
+                <pre>{{ submittedPayload | json }}</pre>
+            </div>
+        }
+
+        @if(submittedValue !== null && submittedValue !== undefined) {
+            <div class="result-box">
+                <strong>API response:</strong>
                 <pre>{{ submittedValue | json }}</pre>
             </div>
         }

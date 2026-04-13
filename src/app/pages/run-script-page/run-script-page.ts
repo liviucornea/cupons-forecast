@@ -5,7 +5,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { ApiService, ScriptRequest } from '../../services/api';
+import { ApiService} from '../../services/api';
+import { ScriptRequest } from '../../services/api.models';
 
 @Component({
   selector: 'app-run-script-page',
@@ -24,48 +25,36 @@ import { ApiService, ScriptRequest } from '../../services/api';
 })
 export class RunScriptPage {
   submittedValue: unknown = null;
+  submittedPayload: ScriptRequest | null = null;
   apiError: string | null = null;
   private fb: FormBuilder = inject(FormBuilder);
   private api: ApiService = inject(ApiService);
   private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   form = this.fb.group({
-    parameter1: [''],
-    parameter2: [''],
-    parameter3: [''],
-    parameter4: [''],
-    parameter5: [''],
-    parameter6: [''],
-    parameter7: [''],
-    parameter8: [''],
-    parameter9: ['']
+    new_coupon_code: [''],
+    new_coupon_descr_placeholder: [''],
+    new_coupon_start_date: [''],
+    new_coupon_end_date: [''],
+    new_coupon_threshold: [''],
+    new_coupon_discount: [''],
+    new_coupon_pref_only: [''],
+    new_coupon_trend_factor: [''],
+    new_coupon_trend_notes: [''],
+    model_coupon_code: [''],
+    model_start_date: [''],
+    model_end_date: [''],
+    model_threshold: [''],
+    model_cap: [''],
+    model_coupon_pref_only: [''],
+    model_coupon_email_only: ['']
   });
 
   constructor() {}
 
 onSubmit(): void {
-  const {
-    parameter1,
-    parameter2,
-    parameter3,
-    parameter4,
-    parameter5,
-    parameter6,
-    parameter7,
-    parameter8,
-    parameter9
-  } = this.form.value;
-  const payload: ScriptRequest = {
-    parameter1: parameter1 ?? undefined,
-    parameter2: parameter2 ?? undefined,
-    parameter3: parameter3 ?? undefined,
-    parameter4: parameter4 ?? undefined,
-    parameter5: parameter5 ?? undefined,
-    parameter6: parameter6 ?? undefined,
-    parameter7: parameter7 ?? undefined,
-    parameter8: parameter8 ?? undefined,
-    parameter9: parameter9 ?? undefined,
-  };
+  const payload: ScriptRequest = this.form.value as ScriptRequest;
+  this.submittedPayload = payload;
 
   console.log('Sending payload:', payload);
 
