@@ -1,1 +1,35 @@
-<p>run-script-page works!</p>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Run Script</mat-card-title>
+        <mat-card-subtitle>Enter parameter values</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-layout">
+          <mat-form-field appearance="outline">
+            <mat-label>Parameter 1</mat-label>
+            <input matInput formControlName="parameter1" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Parameter 2</mat-label>
+            <input matInput formControlName="parameter2" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Parameter 3</mat-label>
+            <input matInput formControlName="parameter3" />
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit">
+            Run Script
+          </button>
+        </form>
+
+        <div class="result-box" *ngIf="submittedValue">
+          <strong>Submitted payload:</strong>
+          <pre>{{ submittedValue | json }}</pre>
+        </div>
+      </mat-card-content>
+    </mat-card>
