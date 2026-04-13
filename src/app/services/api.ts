@@ -15,6 +15,6 @@ export class ApiService {
   constructor(private http: HttpClient) {}
 
   runScript(payload: ScriptRequest): Observable<any> {
-    return this.http.post('/api/run-script', payload);
+    return this.http.post('/api/reports/coupons-forecast', payload);
   }
 }

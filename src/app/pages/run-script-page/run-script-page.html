@@ -26,10 +26,11 @@
             Run Script
           </button>
         </form>
-
-        <div class="result-box" *ngIf="submittedValue">
-          <strong>Submitted payload:</strong>
-          <pre>{{ submittedValue | json }}</pre>
-        </div>
+        @if(submittedValue !== null && submittedValue !== undefined) {
+            <div class="result-box">
+                <strong>Submitted payload:</strong>
+                <pre>{{ submittedValue | json }}</pre>
+            </div>
+        }
       </mat-card-content>
     </mat-card>

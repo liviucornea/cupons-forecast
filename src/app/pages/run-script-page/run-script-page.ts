@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule, JsonPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -26,6 +26,7 @@ export class RunScriptPage {
   submittedValue: unknown = null;
   private fb: FormBuilder = inject(FormBuilder);
   private api: ApiService = inject(ApiService);
+  private cd:ChangeDetectorRef = inject(ChangeDetectorRef);
 
   form = this.fb.group({
     parameter1: [''],
@@ -37,12 +38,11 @@ export class RunScriptPage {
 
 onSubmit(): void {
   const { parameter1, parameter2, parameter3 } = this.form.value;
-
-const payload: ScriptRequest = {
-  parameter1: parameter1 ?? undefined,
-  parameter2: parameter2 ?? undefined,
-  parameter3: parameter3 ?? undefined,
-};
+  const payload: ScriptRequest = {
+    parameter1: parameter1 ?? undefined,
+    parameter2: parameter2 ?? undefined,
+    parameter3: parameter3 ?? undefined,
+  };
 
   console.log('Sending payload:', payload);
 
@@ -50,6 +50,7 @@ const payload: ScriptRequest = {
     next: (res) => {
       console.log('Response:', res);
       this.submittedValue = res;
+      this.cd.markForCheck();
     },
     error: (err) => {
       console.error('Error:', err);
