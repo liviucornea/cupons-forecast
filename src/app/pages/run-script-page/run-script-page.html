@@ -20,81 +20,126 @@
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon description placeholder</mat-label>
-              <input matInput formControlName="new_coupon_descr_placeholder" />
+              <input matInput formControlName="new_coupon_descr_placeholder" required />
+              @if (form.get('new_coupon_descr_placeholder')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_descr_placeholder')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon start date</mat-label>
-              <input matInput formControlName="new_coupon_start_date" />
+              <input matInput formControlName="new_coupon_start_date" required />
+              @if (form.get('new_coupon_start_date')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_start_date')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon end date</mat-label>
-              <input matInput formControlName="new_coupon_end_date" />
+              <input matInput formControlName="new_coupon_end_date" required />
+              @if (form.get('new_coupon_end_date')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_end_date')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon threshold</mat-label>
-              <input matInput formControlName="new_coupon_threshold" />
+              <input matInput formControlName="new_coupon_threshold" required />
+              @if (form.get('new_coupon_threshold')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_threshold')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon discount</mat-label>
-              <input matInput formControlName="new_coupon_discount" />
+              <input matInput formControlName="new_coupon_discount" required />
+              @if (form.get('new_coupon_discount')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_discount')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon pref only</mat-label>
-              <input matInput formControlName="new_coupon_pref_only" />
+              <input matInput formControlName="new_coupon_pref_only" required />
+              @if (form.get('new_coupon_pref_only')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_pref_only')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon trend factor</mat-label>
-              <input matInput formControlName="new_coupon_trend_factor" />
+              <input matInput formControlName="new_coupon_trend_factor" required />
+              @if (form.get('new_coupon_trend_factor')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_trend_factor')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon trend notes</mat-label>
-              <input matInput formControlName="new_coupon_trend_notes" />
+              <input matInput formControlName="new_coupon_trend_notes" required />
+              @if (form.get('new_coupon_trend_notes')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('new_coupon_trend_notes')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model coupon code</mat-label>
-              <input matInput formControlName="model_coupon_code" />
+              <input matInput formControlName="model_coupon_code" required />
+              @if (form.get('model_coupon_code')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_coupon_code')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model start date</mat-label>
-              <input matInput formControlName="model_start_date" />
+              <input matInput formControlName="model_start_date" required />
+              @if (form.get('model_start_date')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_start_date')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model end date</mat-label>
-              <input matInput formControlName="model_end_date" />
+              <input matInput formControlName="model_end_date" required />
+              @if (form.get('model_end_date')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_end_date')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model threshold</mat-label>
-              <input matInput formControlName="model_threshold" />
+              <input matInput formControlName="model_threshold" required />
+              @if (form.get('model_threshold')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_threshold')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model cap</mat-label>
-              <input matInput formControlName="model_cap" />
+              <input matInput formControlName="model_cap" required />
+              @if (form.get('model_cap')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_cap')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model coupon pref only</mat-label>
-              <input matInput formControlName="model_coupon_pref_only" />
+              <input matInput formControlName="model_coupon_pref_only" required />
+              @if (form.get('model_coupon_pref_only')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_coupon_pref_only')) }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Model coupon email only</mat-label>
-              <input matInput formControlName="model_coupon_email_only" />
+              <input matInput formControlName="model_coupon_email_only" required />
+              @if (form.get('model_coupon_email_only')?.invalid) {
+                <mat-error>{{ errorMessage(form.get('model_coupon_email_only')) }}</mat-error>
+              }
             </mat-form-field>
           </div>
 
-          <button mat-raised-button color="primary" type="submit">
+          <button matButton="filled" type="submit">
             Run Script
           </button>
         </form>

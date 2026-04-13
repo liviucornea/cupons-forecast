@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule, JsonPipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -33,26 +33,43 @@ export class RunScriptPage {
 
   form = this.fb.group({
     new_coupon_code: [''],
-    new_coupon_descr_placeholder: [''],
-    new_coupon_start_date: [''],
-    new_coupon_end_date: [''],
-    new_coupon_threshold: [''],
-    new_coupon_discount: [''],
-    new_coupon_pref_only: [''],
-    new_coupon_trend_factor: [''],
-    new_coupon_trend_notes: [''],
-    model_coupon_code: [''],
-    model_start_date: [''],
-    model_end_date: [''],
-    model_threshold: [''],
-    model_cap: [''],
-    model_coupon_pref_only: [''],
-    model_coupon_email_only: ['']
+    new_coupon_descr_placeholder: ['', Validators.required],
+    new_coupon_start_date: ['', Validators.required],
+    new_coupon_end_date: ['', Validators.required],
+    new_coupon_threshold: ['', Validators.required],
+    new_coupon_discount: ['', Validators.required],
+    new_coupon_pref_only: ['', Validators.required],
+    new_coupon_trend_factor: ['', Validators.required],
+    new_coupon_trend_notes: ['', Validators.required],
+    model_coupon_code: ['', Validators.required],
+    model_start_date: ['', Validators.required],
+    model_end_date: ['', Validators.required],
+    model_threshold: ['', Validators.required],
+    model_cap: ['', Validators.required],
+    model_coupon_pref_only: ['', Validators.required],
+    model_coupon_email_only: ['', Validators.required]
   });
 
   constructor() {}
 
+  errorMessage(control: AbstractControl | null): string {
+    if (!control) {
+      return '';
+    }
+
+    if (control.hasError('required')) {
+      return 'Required';
+    }
+
+    return '';
+  }
+
 onSubmit(): void {
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
+  }
+
   const payload: ScriptRequest = this.form.value as ScriptRequest;
   this.submittedPayload = payload;
 
