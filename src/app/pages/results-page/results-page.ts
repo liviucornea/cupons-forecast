@@ -247,9 +247,10 @@ export class ResultsPage {
       this.form.get('cuponDate')?.setErrors({ invalidDate: 'Enter a valid date' });
       return;
     }
-    this.spinner.dispatch({ type: 'START', reason: 'fetching-cupon-info' });
+    const spinnerReason = 'Fetching coupon info';
+    this.spinner.dispatch({ type: 'START', reason: spinnerReason });
     this.api.getCuponInfo(cuponDate).pipe(
-      finalize(() => this.spinner.dispatch({ type: 'STOP', reason: 'fetching-cupon-info' }))
+      finalize(() => this.spinner.dispatch({ type: 'STOP', reason: spinnerReason }))
     ).subscribe({
       next: (res) => {
         this.searchExecuted = true;
