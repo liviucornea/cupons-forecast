@@ -10,6 +10,12 @@
           <span>{{ apiError }}</span>
         </div>
       }
+      @if (form.hasError('newCouponRange') || form.hasError('modelRange')) {
+        <div class="error-banner" role="alert">
+          <strong>Validation error</strong>
+          <span>{{ formErrorMessage() }}</span>
+        </div>
+      }
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-layout">
           <div class="form-grid">

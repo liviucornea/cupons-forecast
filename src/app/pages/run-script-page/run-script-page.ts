@@ -52,6 +52,8 @@ export class RunScriptPage {
     model_cap: ['', Validators.required],
     model_coupon_pref_only: ['', Validators.required],
     model_coupon_email_only: ['', Validators.required]
+  }, {
+    validators: this.dateRangeValidator.bind(this)
   });
 
   constructor() {}
@@ -65,7 +67,76 @@ export class RunScriptPage {
       return 'Required';
     }
 
+    if (control.hasError('dateRange')) {
+      return control.getError('dateRange') as string;
+    }
+
     return '';
+  }
+
+  private parseDate(value: unknown): Date | undefined {
+    if (!value) {
+      return undefined;
+    }
+
+    const date = value instanceof Date ? value : new Date(value as string);
+    return isNaN(date.getTime()) ? undefined : date;
+  }
+
+  private setRangeError(control: AbstractControl | null, errorKey: string, message: string | null): void {
+    if (!control) {
+      return;
+    }
+
+    const errors = control.errors || {};
+
+    if (message) {
+      if (errors[errorKey] !== message) {
+        control.setErrors({ ...errors, [errorKey]: message });
+      }
+      return;
+    }
+
+    if (!errors[errorKey]) {
+      return;
+    }
+
+    const { [errorKey]: removed, ...remaining } = errors;
+    control.setErrors(Object.keys(remaining).length ? remaining : null);
+  }
+
+  private dateRangeValidator(group: AbstractControl): { [key: string]: string } | null {
+    const newStart = group.get('new_coupon_start_date');
+    const newEnd = group.get('new_coupon_end_date');
+    const modelStart = group.get('model_start_date');
+    const modelEnd = group.get('model_end_date');
+
+    const newStartDate = this.parseDate(newStart?.value);
+    const newEndDate = this.parseDate(newEnd?.value);
+    const modelStartDate = this.parseDate(modelStart?.value);
+    const modelEndDate = this.parseDate(modelEnd?.value);
+
+    const errors: { [key: string]: string } = {};
+
+    if (newStartDate && newEndDate && newStartDate.getTime() > newEndDate.getTime()) {
+      this.setRangeError(newStart, 'dateRange', 'New coupon start date must be on or before end date.');
+      this.setRangeError(newEnd, 'dateRange', 'New coupon end date must be on or after start date.');
+      errors['newCouponRange'] = 'New coupon dates must satisfy new_coupon_start_date <= new_coupon_end_date.';
+    } else {
+      this.setRangeError(newStart, 'dateRange', null);
+      this.setRangeError(newEnd, 'dateRange', null);
+    }
+
+    if (modelStartDate && modelEndDate && modelStartDate.getTime() > modelEndDate.getTime()) {
+      this.setRangeError(modelStart, 'dateRange', 'Model start date must be on or before end date.');
+      this.setRangeError(modelEnd, 'dateRange', 'Model end date must be on or after start date.');
+      errors['modelRange'] = 'Model dates must satisfy model_start_date <= model_end_date.';
+    } else {
+      this.setRangeError(modelStart, 'dateRange', null);
+      this.setRangeError(modelEnd, 'dateRange', null);
+    }
+
+    return Object.keys(errors).length ? errors : null;
   }
 
   private toDateString(value: unknown): string | undefined {
@@ -82,6 +153,18 @@ export class RunScriptPage {
     }
 
     return undefined;
+  }
+
+  formErrorMessage(): string {
+    if (this.form.hasError('newCouponRange')) {
+      return this.form.getError('newCouponRange');
+    }
+
+    if (this.form.hasError('modelRange')) {
+      return this.form.getError('modelRange');
+    }
+
+    return '';
   }
 
 onSubmit(): void {
