@@ -12,7 +12,7 @@ import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../services/api';
 import { TABLE_COLUMNS } from './forecast-models';
 import { SpinnerService } from '../../components/spinner/spinner.service';
-import { finalize } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-results-page',
@@ -129,37 +129,47 @@ export class ResultsPage {
       return;
     }
 
-    this.api.updateCupon(updates).subscribe({
-      next: (res) => {
-        this.saveInProgress = false;
-        const responseObj = res as Record<string, unknown>;
+    const spinnerReason = 'Save selection';
+    this.spinner.dispatch({ type: 'START', reason: spinnerReason });
 
-        if (responseObj && 'success' in responseObj) {
-          const isSuccess = responseObj['success'] as boolean;
-          const message = typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
-          if (!isSuccess) {
-            this.updateError = message || 'Unable to save coupon selections.';
-          } else {
-            this.updateSuccess = message || 'Coupon selections saved successfully.';
+    this.api
+      .updateCupon(updates)
+      .pipe(
+        finalize(() => {
+          this.saveInProgress = false;
+          this.spinner.dispatch({ type: 'STOP', reason: spinnerReason });
+        }),
+      )
+      .subscribe({
+        next: (res) => {
+          const responseObj = res as Record<string, unknown>;
+
+          if (responseObj && 'success' in responseObj) {
+            const isSuccess = responseObj['success'] as boolean;
+            const message =
+              typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
+            if (!isSuccess) {
+              this.updateError = message || 'Unable to save coupon selections.';
+            } else {
+              this.updateSuccess = message || 'Coupon selections saved successfully.';
+            }
+            this.cd.markForCheck();
+            this.scrollToTop();
+            return;
           }
+
+          this.updateSuccess = 'Coupon selections saved successfully.';
+          this.cd.markForCheck();
+        },
+        error: (err) => {
+          this.updateError =
+            err?.error?.message ??
+            err?.message ??
+            'An unexpected error occurred while saving coupon selections.';
           this.cd.markForCheck();
           this.scrollToTop();
-          return;
-        }
-
-        this.updateSuccess = 'Coupon selections saved successfully.';
-        this.cd.markForCheck();
-      },
-      error: (err) => {
-        this.saveInProgress = false;
-        this.updateError =
-          err?.error?.message ??
-          err?.message ??
-          'An unexpected error occurred while saving coupon selections.';
-        this.cd.markForCheck();
-        this.scrollToTop();
-      },
-    });
+        },
+      });
   }
 
   formatHeader(column: string): string {
@@ -249,48 +259,50 @@ export class ResultsPage {
     }
     const spinnerReason = 'Fetching coupon info';
     this.spinner.dispatch({ type: 'START', reason: spinnerReason });
-    this.api.getCuponInfo(cuponDate).pipe(
-      finalize(() => this.spinner.dispatch({ type: 'STOP', reason: spinnerReason }))
-    ).subscribe({
-      next: (res) => {
-        this.searchExecuted = true;
-        const responseObj = res as Record<string, unknown>;
+    this.api
+      .getCuponInfo(cuponDate)
+      .pipe(finalize(() => this.spinner.dispatch({ type: 'STOP', reason: spinnerReason })))
+      .subscribe({
+        next: (res) => {
+          this.searchExecuted = true;
+          const responseObj = res as Record<string, unknown>;
 
-        if (responseObj && 'success' in responseObj && 'data' in responseObj) {
-          const isSuccess = responseObj['success'] as boolean;
-          const message = typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
+          if (responseObj && 'success' in responseObj && 'data' in responseObj) {
+            const isSuccess = responseObj['success'] as boolean;
+            const message =
+              typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
 
-          if (!isSuccess) {
-            this.dataSource = [];
-            this.apiError = message || 'Unable to retrieve coupon info.';
+            if (!isSuccess) {
+              this.dataSource = [];
+              this.apiError = message || 'Unable to retrieve coupon info.';
+              this.cd.markForCheck();
+              return;
+            }
+
+            this.dataSource = this.prepareEditableRows(this.normalizeResponse(responseObj['data']));
+            this.apiError = null;
+            this.updateError = null;
+            this.updateSuccess = null;
             this.cd.markForCheck();
             return;
           }
 
-          this.dataSource = this.prepareEditableRows(this.normalizeResponse(responseObj['data']));
+          this.dataSource = this.prepareEditableRows(this.normalizeResponse(res));
           this.apiError = null;
           this.updateError = null;
           this.updateSuccess = null;
           this.cd.markForCheck();
-          return;
-        }
-
-        this.dataSource = this.prepareEditableRows(this.normalizeResponse(res));
-        this.apiError = null;
-        this.updateError = null;
-        this.updateSuccess = null;
-        this.cd.markForCheck();
-      },
-      error: (err) => {
-        this.searchExecuted = true;
-        this.dataSource = [];
-        this.apiError =
-          err?.error?.message ??
-          err?.message ??
-          'An unexpected error occurred while searching coupon info.';
-        this.cd.markForCheck();
-        this.scrollToTop();
-      },
-    });
+        },
+        error: (err) => {
+          this.searchExecuted = true;
+          this.dataSource = [];
+          this.apiError =
+            err?.error?.message ??
+            err?.message ??
+            'An unexpected error occurred while searching coupon info.';
+          this.cd.markForCheck();
+          this.scrollToTop();
+        },
+      });
   }
 }
