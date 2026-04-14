@@ -4,12 +4,10 @@
     <mat-card-subtitle>Search coupon info by date</mat-card-subtitle>
   </mat-card-header>
 
-  @if(apiError) {
-    <div class="error-banner" role="alert">
-      <strong>Error</strong>
-      <span>{{ apiError }}</span>
-    </div>
-  }
+  <div *ngIf="apiError" class="error-banner" role="alert">
+    <strong>Error</strong>
+    <span>{{ apiError }}</span>
+  </div>
 
   <mat-card-content>
     <form [formGroup]="form" (ngSubmit)="onSearch()" class="form-layout">
@@ -19,9 +17,7 @@
           <input matInput [matDatepicker]="cuponDatePicker" formControlName="cuponDate" required />
           <mat-datepicker-toggle matSuffix [for]="cuponDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #cuponDatePicker></mat-datepicker>
-          @if (form.get('cuponDate')?.invalid) {
-            <mat-error>{{ errorMessage(form.get('cuponDate')) }}</mat-error>
-          }
+          <mat-error *ngIf="form.get('cuponDate')?.invalid">{{ errorMessage(form.get('cuponDate')) }}</mat-error>
         </mat-form-field>
       </div>
 
@@ -30,11 +26,21 @@
       </button>
     </form>
 
-    @if(searchResult !== null && searchResult !== undefined) {
-      <div class="result-box">
-        <strong>Coupon info result:</strong>
-        <pre>{{ searchResult | json }}</pre>
+    <ng-container *ngIf="searchExecuted">
+      <div *ngIf="dataSource.length === 0" class="result-box">
+        No data for entered date.
       </div>
-    }
+      <div *ngIf="dataSource.length > 0" class="result-box table-container">
+        <table mat-table [dataSource]="dataSource" class="mat-elevation-z1">
+          <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
+            <th mat-header-cell *matHeaderCellDef>{{ column }}</th>
+            <td mat-cell *matCellDef="let row">{{ row[column] }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    </ng-container>
   </mat-card-content>
 </mat-card>

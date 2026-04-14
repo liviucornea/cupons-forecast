@@ -7,7 +7,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../services/api';
+import { TABLE_COLUMNS } from './forecast-models';
 
 @Component({
   selector: 'app-results-page',
@@ -20,14 +22,16 @@ import { ApiService } from '../../services/api';
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatButtonModule
+    MatButtonModule,
+    MatTableModule
   ],
   templateUrl: './results-page.html',
   styleUrl: './results-page.scss',
 })
 export class ResultsPage {
- 
-  searchResult: unknown = null;
+  readonly displayedColumns = TABLE_COLUMNS;
+  dataSource: Array<Record<string, any>> = [];
+  searchExecuted = false;
   apiError: string | null = null;
   private fb: FormBuilder = inject(FormBuilder);
   private api: ApiService = inject(ApiService);
@@ -70,9 +74,49 @@ export class ResultsPage {
     return date ? date.toISOString().split('T')[0] : undefined;
   }
 
+  private normalizeResponse(value: unknown): Array<Record<string, any>> {
+    if (!Array.isArray(value)) {
+      return [];
+    }
+
+    if (value.length === 0) {
+      return [];
+    }
+
+    if (value.every((item) => Array.isArray(item))) {
+      return value.map((row) => {
+        const record: Record<string, any> = {};
+        (row as Array<unknown>).forEach((cell, index) => {
+          record[TABLE_COLUMNS[index]] = cell;
+        });
+        return record;
+      });
+    }
+
+    if (value.every((item) => item && typeof item === 'object' && !Array.isArray(item))) {
+      return value as Array<Record<string, any>>;
+    }
+
+    return [];
+  }
+
+  private extractFetchData(response: unknown): unknown {
+    if (!response || typeof response !== 'object' || Array.isArray(response)) {
+      return response;
+    }
+
+    const responseObj = response as Record<string, unknown>;
+    if ('data' in responseObj) {
+      return responseObj['data'];
+    }
+
+    return response;
+  }
+
   onSearch(): void {
     this.apiError = null;
-    this.searchResult = null;
+    this.dataSource = [];
+    this.searchExecuted = false;
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -89,12 +133,33 @@ export class ResultsPage {
 
     this.api.getCuponInfo(cuponDate).subscribe({
       next: (res) => {
-        this.searchResult = res;
+        this.searchExecuted = true;
+        const responseObj = res as Record<string, unknown>;
+
+        if (responseObj && 'success' in responseObj && 'data' in responseObj) {
+          const isSuccess = responseObj['success'] as boolean;
+          const message = typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
+
+          if (!isSuccess) {
+            this.dataSource = [];
+            this.apiError = message || 'Unable to retrieve coupon info.';
+            this.cd.markForCheck();
+            return;
+          }
+
+          this.dataSource = this.normalizeResponse(responseObj['data']);
+          this.apiError = null;
+          this.cd.markForCheck();
+          return;
+        }
+
+        this.dataSource = this.normalizeResponse(res);
         this.apiError = null;
         this.cd.markForCheck();
       },
       error: (err) => {
-        this.searchResult = null;
+        this.searchExecuted = true;
+        this.dataSource = [];
         this.apiError = err?.error?.message ?? err?.message ?? 'An unexpected error occurred while searching coupon info.';
         this.cd.markForCheck();
       }
