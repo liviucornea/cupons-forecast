@@ -23,7 +23,7 @@ import { TABLE_COLUMNS } from './forecast-models';
     MatDatepickerModule,
     MatNativeDateModule,
     MatButtonModule,
-    MatTableModule
+    MatTableModule,
   ],
   templateUrl: './results-page.html',
   styleUrl: './results-page.scss',
@@ -38,9 +38,8 @@ export class ResultsPage {
   private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   form = this.fb.group({
-    cuponDate: ['', Validators.required]
+    cuponDate: ['', Validators.required],
   });
-
 
   constructor() {}
 
@@ -72,6 +71,29 @@ export class ResultsPage {
   private toDateString(value: unknown): string | undefined {
     const date = this.parseDate(value);
     return date ? date.toISOString().split('T')[0] : undefined;
+  }
+
+  formatHeader(column: string): string {
+    return column
+      .split('_')
+      .filter((segment) => segment.length > 0)
+      .map((segment) => {
+        const normalized = segment.toLowerCase();
+        return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+      })
+      .join(' ');
+  }
+
+  formatCell(row: Record<string, any>, column: string): string {
+    if (column === 'run_time' && row[column]) {
+      const value = String(row[column]);
+      const match = value.match(/^(.+?)(?:\.\d+)?\s*UTC$/);
+      if (match) {
+        return `${match[1]} UTC`;
+      }
+      return value.replace(/\.\d+(?=\s*UTC$)/, '');
+    }
+    return row[column] ?? '';
   }
 
   private normalizeResponse(value: unknown): Array<Record<string, any>> {
@@ -160,9 +182,12 @@ export class ResultsPage {
       error: (err) => {
         this.searchExecuted = true;
         this.dataSource = [];
-        this.apiError = err?.error?.message ?? err?.message ?? 'An unexpected error occurred while searching coupon info.';
+        this.apiError =
+          err?.error?.message ??
+          err?.message ??
+          'An unexpected error occurred while searching coupon info.';
         this.cd.markForCheck();
-      }
+      },
     });
   }
 }

@@ -26,21 +26,44 @@ button {
   width: fit-content;
 }
 
+.table-container {
+  overflow-x: auto;
+}
+
 .table-container table {
   width: 100%;
+  min-width: max-content;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 .table-container th,
 .table-container td {
   padding: 12px 8px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.table-container th:last-child,
+.table-container td:last-child {
+  border-right: none;
 }
 
 .table-container th {
-  text-transform: uppercase;
-  font-size: 0.8rem;
   letter-spacing: 0.02em;
+  white-space: normal;
+  background: #b00020;
+  color: #fff;
+}
+
+.table-container tbody tr {
+  background: #e8f5e9;
+}
+
+.table-container tbody tr:nth-child(even) {
+  background: #d0ebd8;
 }
 
 .result-box {
