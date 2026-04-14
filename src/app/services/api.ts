@@ -15,10 +15,10 @@ export class ApiService {
     return this.http.post('/api/reports/coupons-forecast', payload);
   }
 
-  getCuponInfo(cupondDate: string): Observable<any> {
+  getCuponInfo(cuponDate: string): Observable<any> {
     return this.http.get('/api/reports/cupon-info', {
       params: {
-        cupondDate
+        cuponDate
       }
     });
   }
