@@ -58,12 +58,12 @@ button {
   color: #fff;
 }
 
-.table-container tbody tr {
-  background: #e8f5e9;
+.table-container table tr.mat-mdc-row:nth-child(odd) td.mat-mdc-cell {
+  background: #e8f5e9 !important;
 }
 
-.table-container tbody tr:nth-child(even) {
-  background: #d0ebd8;
+.table-container table tr.mat-mdc-row:nth-child(even) td.mat-mdc-cell {
+  background: #d0ebd8 !important;
 }
 
 .result-box {
