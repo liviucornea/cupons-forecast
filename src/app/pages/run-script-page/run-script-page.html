@@ -68,13 +68,9 @@
               }
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>New coupon pref only</mat-label>
-              <input matInput formControlName="new_coupon_pref_only" required />
-              @if (form.get('new_coupon_pref_only')?.invalid) {
-                <mat-error>{{ errorMessage(form.get('new_coupon_pref_only')) }}</mat-error>
-              }
-            </mat-form-field>
+            <mat-slide-toggle formControlName="new_coupon_pref_only">
+              New coupon pref only
+            </mat-slide-toggle>
 
             <mat-form-field appearance="outline">
               <mat-label>New coupon trend factor</mat-label>
@@ -136,21 +132,13 @@
               }
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Model coupon pref only</mat-label>
-              <input matInput formControlName="model_coupon_pref_only" required />
-              @if (form.get('model_coupon_pref_only')?.invalid) {
-                <mat-error>{{ errorMessage(form.get('model_coupon_pref_only')) }}</mat-error>
-              }
-            </mat-form-field>
+            <mat-slide-toggle formControlName="model_coupon_pref_only">
+              Model coupon pref only
+            </mat-slide-toggle>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Model coupon email only</mat-label>
-              <input matInput formControlName="model_coupon_email_only" required />
-              @if (form.get('model_coupon_email_only')?.invalid) {
-                <mat-error>{{ errorMessage(form.get('model_coupon_email_only')) }}</mat-error>
-              }
-            </mat-form-field>
+            <mat-slide-toggle formControlName="model_coupon_email_only">
+              Model coupon email only
+            </mat-slide-toggle>
           </div>
 
           <button matButton="filled" type="submit">

@@ -4,6 +4,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,6 +21,7 @@ import { ScriptRequest } from '../../services/api.models';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSlideToggleModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatButtonModule
@@ -42,7 +44,7 @@ export class RunScriptPage {
     new_coupon_end_date: ['', Validators.required],
     new_coupon_threshold: ['', Validators.required],
     new_coupon_discount: ['', Validators.required],
-    new_coupon_pref_only: ['', Validators.required],
+    new_coupon_pref_only: [false],
     new_coupon_trend_factor: ['', Validators.required],
     new_coupon_trend_notes: ['', Validators.required],
     model_coupon_code: ['', Validators.required],
@@ -50,8 +52,8 @@ export class RunScriptPage {
     model_end_date: ['', Validators.required],
     model_threshold: ['', Validators.required],
     model_cap: ['', Validators.required],
-    model_coupon_pref_only: ['', Validators.required],
-    model_coupon_email_only: ['', Validators.required]
+    model_coupon_pref_only: [false],
+    model_coupon_email_only: [false]
   }, {
     validators: this.dateRangeValidator.bind(this)
   });
@@ -195,7 +197,7 @@ onSubmit(): void {
     error: (err) => {
       console.error('Error:', err);
       this.submittedValue = null;
-      this.apiError = err?.error?.message ?? err?.message ?? 'An unexpected error occurred while running the script.';
+      this.apiError = 'Api Error: ' + (err?.error?.message ?? (err?.message) ?? 'An unexpected error occurred while running the script.');
       this.cd.markForCheck();
     }
   });
