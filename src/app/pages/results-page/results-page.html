@@ -1,1 +1,40 @@
-<p>results-page works!</p>
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Coupon Lookup</mat-card-title>
+    <mat-card-subtitle>Search coupon info by date</mat-card-subtitle>
+  </mat-card-header>
+
+  @if(apiError) {
+    <div class="error-banner" role="alert">
+      <strong>Error</strong>
+      <span>{{ apiError }}</span>
+    </div>
+  }
+
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSearch()" class="form-layout">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Enter cupon date</mat-label>
+          <input matInput [matDatepicker]="cuponDatePicker" formControlName="cuponDate" required />
+          <mat-datepicker-toggle matSuffix [for]="cuponDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #cuponDatePicker></mat-datepicker>
+          @if (form.get('cuponDate')?.invalid) {
+            <mat-error>{{ errorMessage(form.get('cuponDate')) }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <button mat-raised-button color="primary" type="submit">
+        Search
+      </button>
+    </form>
+
+    @if(searchResult !== null && searchResult !== undefined) {
+      <div class="result-box">
+        <strong>Coupon info result:</strong>
+        <pre>{{ searchResult | json }}</pre>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
