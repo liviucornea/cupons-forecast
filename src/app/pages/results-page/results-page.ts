@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTableModule } from '@angular/material/table';
+import { Subscription } from 'rxjs';
 import { ApiService } from '../../services/api';
 import { TABLE_COLUMNS } from './forecast-models';
 import { SpinnerService } from '../../components/spinner/spinner.service';
@@ -32,7 +33,7 @@ import { finalize } from 'rxjs/operators';
   templateUrl: './results-page.html',
   styleUrl: './results-page.scss',
 })
-export class ResultsPage {
+export class ResultsPage implements OnInit, OnDestroy {
   readonly displayedColumns = TABLE_COLUMNS;
   dataSource: Array<Record<string, any>> = [];
   searchExecuted = false;
@@ -44,12 +45,31 @@ export class ResultsPage {
   private api: ApiService = inject(ApiService);
   private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
   private spinner = inject(SpinnerService);
+  private subscriptions = new Subscription();
 
   form = this.fb.group({
     cuponDate: ['', Validators.required],
   });
 
   constructor() {}
+
+  ngOnInit(): void {
+    const cuponDateControl = this.form.get('cuponDate');
+    if (cuponDateControl) {
+      this.subscriptions.add(
+        cuponDateControl.valueChanges.subscribe(() => {
+          if (this.dataSource.length > 0 || this.searchExecuted) {
+            this.dataSource = [];
+            this.searchExecuted = false;
+            this.apiError = null;
+            this.updateError = null;
+            this.updateSuccess = null;
+            this.cd.markForCheck();
+          }
+        }),
+      );
+    }
+  }
 
   errorMessage(control: AbstractControl | null): string {
     if (!control) {
@@ -238,6 +258,10 @@ export class ResultsPage {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
+
   onSearch(): void {
     this.apiError = null;
     this.updateError = null;
@@ -286,7 +310,7 @@ export class ResultsPage {
             this.cd.markForCheck();
             return;
           }
-
+          // revise this code path after confirming the actual response structure from the backend
           this.dataSource = this.prepareEditableRows(this.normalizeResponse(res));
           this.apiError = null;
           this.updateError = null;
