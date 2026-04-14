@@ -1,0 +1,18 @@
+@if (isSpinning$ | async) {
+  <div class="spinner-backdrop">
+    <div class="spinner-shell">
+      <mat-progress-spinner diameter="64" mode="indeterminate"></mat-progress-spinner>
+
+      @if (activeActions$ | async; as actions) {
+        @if (actions.length > 0) {
+          <div class="spinner-reasons">
+            @for (action of actions; track action) {
+              <div>{{ action.reason }}</div>
+            }
+          </div>
+        }
+      }
+
+    </div>
+  </div>
+}

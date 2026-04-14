@@ -11,6 +11,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../services/api';
 import { TABLE_COLUMNS } from './forecast-models';
+import { SpinnerService } from '../../components/spinner/spinner.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-results-page',
@@ -41,12 +43,13 @@ export class ResultsPage {
   private fb: FormBuilder = inject(FormBuilder);
   private api: ApiService = inject(ApiService);
   private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
+  private spinner = inject(SpinnerService);
 
   form = this.fb.group({
     cuponDate: ['', Validators.required],
   });
 
-  constructor() { }
+  constructor() {}
 
   errorMessage(control: AbstractControl | null): string {
     if (!control) {
@@ -244,8 +247,10 @@ export class ResultsPage {
       this.form.get('cuponDate')?.setErrors({ invalidDate: 'Enter a valid date' });
       return;
     }
-
-    this.api.getCuponInfo(cuponDate).subscribe({
+    this.spinner.dispatch({ type: 'START', reason: 'fetching-cupon-info' });
+    this.api.getCuponInfo(cuponDate).pipe(
+      finalize(() => this.spinner.dispatch({ type: 'STOP', reason: 'fetching-cupon-info' }))
+    ).subscribe({
       next: (res) => {
         this.searchExecuted = true;
         const responseObj = res as Record<string, unknown>;
