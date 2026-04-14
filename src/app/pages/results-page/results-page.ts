@@ -134,14 +134,13 @@ export class ResultsPage {
         if (responseObj && 'success' in responseObj) {
           const isSuccess = responseObj['success'] as boolean;
           const message = typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
-
           if (!isSuccess) {
             this.updateError = message || 'Unable to save coupon selections.';
-            this.scrollToTop();
           } else {
             this.updateSuccess = message || 'Coupon selections saved successfully.';
           }
           this.cd.markForCheck();
+          this.scrollToTop();
           return;
         }
 
