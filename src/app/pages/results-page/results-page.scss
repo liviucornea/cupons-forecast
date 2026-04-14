@@ -66,6 +66,21 @@ button {
   background: #d0ebd8 !important;
 }
 
+.save-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.success-banner {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(56, 142, 60, 0.12);
+  border: 1px solid rgba(56, 142, 60, 0.4);
+  color: #1b5e20;
+}
+
 .result-box {
   margin-top: 24px;
   padding: 16px;

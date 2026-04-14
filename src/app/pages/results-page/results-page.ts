@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../services/api';
 import { TABLE_COLUMNS } from './forecast-models';
@@ -23,6 +24,7 @@ import { TABLE_COLUMNS } from './forecast-models';
     MatDatepickerModule,
     MatNativeDateModule,
     MatButtonModule,
+    MatCheckboxModule,
     MatTableModule,
   ],
   templateUrl: './results-page.html',
@@ -33,6 +35,9 @@ export class ResultsPage {
   dataSource: Array<Record<string, any>> = [];
   searchExecuted = false;
   apiError: string | null = null;
+  updateError: string | null = null;
+  updateSuccess: string | null = null;
+  saveInProgress = false;
   private fb: FormBuilder = inject(FormBuilder);
   private api: ApiService = inject(ApiService);
   private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
@@ -41,7 +46,7 @@ export class ResultsPage {
     cuponDate: ['', Validators.required],
   });
 
-  constructor() {}
+  constructor() { }
 
   errorMessage(control: AbstractControl | null): string {
     if (!control) {
@@ -71,6 +76,88 @@ export class ResultsPage {
   private toDateString(value: unknown): string | undefined {
     const date = this.parseDate(value);
     return date ? date.toISOString().split('T')[0] : undefined;
+  }
+
+  private toBoolean(value: unknown): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+
+    if (typeof value === 'string') {
+      return value.trim().toLowerCase() === 'true';
+    }
+
+    if (typeof value === 'number') {
+      return value === 1;
+    }
+
+    return false;
+  }
+
+  private prepareEditableRows(rows: Array<Record<string, any>>): Array<Record<string, any>> {
+    return rows.map((row) => ({
+      ...row,
+      new_coupon_approved: this.toBoolean(row['new_coupon_approved']),
+    }));
+  }
+
+  isApproved(row: Record<string, any>): boolean {
+    return this.toBoolean(row['new_coupon_approved']);
+  }
+
+  setApproved(row: Record<string, any>, approved: boolean): void {
+    row['new_coupon_approved'] = approved;
+  }
+
+  onSaveSelections(): void {
+    this.updateError = null;
+    this.updateSuccess = null;
+    this.saveInProgress = true;
+
+    const updates = this.dataSource.map((row) => ({
+      new_coupon_code: String(row['new_coupon_code'] ?? ''),
+      fcst_version: String(row['fcst_version'] ?? ''),
+      new_coupon_approved: this.toBoolean(row['new_coupon_approved']),
+    }));
+
+    if (updates.length === 0) {
+      this.saveInProgress = false;
+      this.updateError = 'No rows available to save.';
+      return;
+    }
+
+    this.api.updateCupon(updates).subscribe({
+      next: (res) => {
+        this.saveInProgress = false;
+        const responseObj = res as Record<string, unknown>;
+
+        if (responseObj && 'success' in responseObj) {
+          const isSuccess = responseObj['success'] as boolean;
+          const message = typeof responseObj['message'] === 'string' ? responseObj['message'] : '';
+
+          if (!isSuccess) {
+            this.updateError = message || 'Unable to save coupon selections.';
+            this.scrollToTop();
+          } else {
+            this.updateSuccess = message || 'Coupon selections saved successfully.';
+          }
+          this.cd.markForCheck();
+          return;
+        }
+
+        this.updateSuccess = 'Coupon selections saved successfully.';
+        this.cd.markForCheck();
+      },
+      error: (err) => {
+        this.saveInProgress = false;
+        this.updateError =
+          err?.error?.message ??
+          err?.message ??
+          'An unexpected error occurred while saving coupon selections.';
+        this.cd.markForCheck();
+        this.scrollToTop();
+      },
+    });
   }
 
   formatHeader(column: string): string {
@@ -135,8 +222,14 @@ export class ResultsPage {
     return response;
   }
 
+  private scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   onSearch(): void {
     this.apiError = null;
+    this.updateError = null;
+    this.updateSuccess = null;
     this.dataSource = [];
     this.searchExecuted = false;
 
@@ -169,14 +262,18 @@ export class ResultsPage {
             return;
           }
 
-          this.dataSource = this.normalizeResponse(responseObj['data']);
+          this.dataSource = this.prepareEditableRows(this.normalizeResponse(responseObj['data']));
           this.apiError = null;
+          this.updateError = null;
+          this.updateSuccess = null;
           this.cd.markForCheck();
           return;
         }
 
-        this.dataSource = this.normalizeResponse(res);
+        this.dataSource = this.prepareEditableRows(this.normalizeResponse(res));
         this.apiError = null;
+        this.updateError = null;
+        this.updateSuccess = null;
         this.cd.markForCheck();
       },
       error: (err) => {
@@ -187,6 +284,7 @@ export class ResultsPage {
           err?.message ??
           'An unexpected error occurred while searching coupon info.';
         this.cd.markForCheck();
+        this.scrollToTop();
       },
     });
   }
