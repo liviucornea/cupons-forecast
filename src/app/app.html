@@ -3,9 +3,16 @@
 
   <span class="spacer"></span>
 
-  <button mat-button routerLink="/">Home</button>
-  <button mat-button routerLink="/run-script">Run Script</button>
-  <button mat-button routerLink="/results">Results</button>
+  <button
+    mat-button
+    routerLink="/"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+  >
+    Home
+  </button>
+  <button mat-button routerLink="/run-script" routerLinkActive="active">Run Script</button>
+  <button mat-button routerLink="/results" routerLinkActive="active">Results</button>
 </mat-toolbar>
 
 <main class="page-shell">
